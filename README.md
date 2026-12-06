@@ -30,6 +30,26 @@ Plus announcements from the admin, light/dark mode, and works offline after the 
 
 Hosting: the PWA on GitHub Pages (`app.pannaipuram.com`), the API and admin on Render (`api.` / `admin.pannaipuram.com`), DNS on Cloudflare.
 
+### Architecture (Archify)
+
+![Pannaipuram architecture: villagers use the PWA and Flutter app, admins use the admin panel; all three call the Express API on Render, which reads and writes Supabase Postgres and sends push through Firebase](docs/archify/pannaipuram-architecture.svg)
+
+**Open it interactive:** [anyone, via htmlpreview](https://htmlpreview.github.io/?https://github.com/VenthanGowthamS/Pannaipuram/blob/main/docs/archify/pannaipuram-architecture.html), or open [`docs/archify/pannaipuram-architecture.html`](docs/archify/pannaipuram-architecture.html) locally. Click any box to see the source lines behind it.
+
+- Villagers reach the PWA (GitHub Pages, `app.pannaipuram.com`, deployed by `.github/workflows/deploy-pwa.yml`) or the Flutter app. Both call the public `/api/*` routes.
+- The admin panel (Cloudflare Pages, `admin.pannaipuram.com`) calls `/admin/*` with a JWT. Express also serves a committed copy at `/admin/v2/`.
+- The Render service runs the Express API, the water scheduler (node-cron, IST) and the push sender, all in one process, against Supabase Postgres.
+- Push is server-side only for now: no app calls `/api/devices/register` yet, so FCM has no devices to send to.
+
+Made with [Archify](https://github.com/tt-a1i/archify) from [`docs/archify/pannaipuram.architecture.json`](docs/archify/pannaipuram.architecture.json). To refresh it, set `meta.repository.revision` in that file to the new commit, then run:
+
+```bash
+node ~/.claude/skills/archify/bin/archify.mjs finalize architecture docs/archify/pannaipuram.architecture.json docs/archify/pannaipuram-architecture.html --repo-root . --quality showcase --out-dir docs/archify/review-2 --json
+node ~/.claude/skills/archify/bin/export-svg.mjs docs/archify/pannaipuram-architecture.html docs/archify/pannaipuram-architecture.svg auto
+```
+
+(`export-svg.mjs` won't overwrite, so delete the old SVG first.)
+
 ### Code map (graphify)
 
 ![Code graph of Pannaipuram: 1,630 functions and tables in 107 communities](graphify-out/graph.png)
