@@ -12,3 +12,11 @@ graphify-out/.graphify_*
 graphify-out/manifest.json
 graphify-out/memory/
 .claude/settings.json
+
+# archify: commit the candidate JSON + rendered HTML only (receipts hold absolute local paths)
+docs/archify/*.finalize.json
+docs/archify/*.finalize-summary.json
+docs/archify/*.browser-check.json
+docs/archify/*.delivery.json
+docs/archify/review-*/
+.archify/

@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Pannaipuram System Architecture",
+    "output": "docs/archify/pannaipuram-architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/VenthanGowthamS/Pannaipuram.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "0a6fd48d62a5930b7a5aaa21519cbba09835f858"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "villagers",
+      "type": "external",
+      "label": "Villagers",
+      "sublabel": "phone browser / installed app"
+    },
+    {
+      "id": "admins",
+      "type": "external",
+      "label": "Village admins",
+      "sublabel": "desktop browser"
+    },
+    {
+      "id": "gh_actions",
+      "type": "cloud",
+      "label": "GitHub Actions",
+      "sublabel": "deploy-pwa.yml",
+      "explanation": "On a push to main that touches pwa/**, pwa-tests/** or the workflow: runs the jsdom PWA tests, copies pwa/ to _site, rewrites /pwa/ paths to ./, cache-busts css/js with ?v=<sha>, then deploys to GitHub Pages.",
+      "sources": [
+        { "path": ".github/workflows/deploy-pwa.yml", "line": 9, "end_line": 41, "label": "trigger + tests" },
+        { "path": ".github/workflows/deploy-pwa.yml", "line": 42, "end_line": 77, "label": "rewrite + deploy" }
+      ]
+    },
+    {
+      "id": "pwa",
+      "type": "frontend",
+      "label": "PWA",
+      "sublabel": "pwa/ · vanilla JS + service worker",
+      "tag": "app.pannaipuram.com · GitHub Pages",
+      "explanation": "Tamil-first village app: bus, auto, சங்கமம் bulletin, hospital, emergency and more. api.js picks the API host from the page hostname and keeps a memory → localStorage → network cache; sw.js caches the shell and /api/* responses.",
+      "sources": [
+        { "path": "pwa/js/api.js", "line": 1, "end_line": 19, "label": "API_BASE host detection" },
+        { "path": "pwa/sw.js", "line": 1, "end_line": 12, "label": "service worker cache" },
+        { "path": "pwa/CNAME", "line": 1, "end_line": 1, "label": "custom domain" }
+      ]
+    },
+    {
+      "id": "flutter",
+      "type": "frontend",
+      "label": "Flutter app",
+      "sublabel": "app/ · Dart, Android",
+      "explanation": "Native client calling the same REST API on the onrender.com host. It declares firebase_messaging and has registerDevice(), but nothing in app/lib calls registerDevice(), so it does not currently register for push.",
+      "sources": [
+        { "path": "app/lib/services/api_service.dart", "line": 5, "end_line": 16, "label": "API base + GET" },
+        { "path": "app/lib/services/api_service.dart", "line": 187, "end_line": 190, "label": "registerDevice (unused)" },
+        { "path": "app/pubspec.yaml", "line": 22, "end_line": 23, "label": "firebase deps" }
+      ]
+    },
+    {
+      "id": "admin_ui",
+      "type": "frontend",
+      "label": "Admin panel",
+      "sublabel": "admin-ui/ · React + MUI (Vite)",
+      "tag": "admin.pannaipuram.com · Cloudflare Pages",
+      "explanation": "One Vite build with two homes: Cloudflare Pages (CF_PAGES=1, served from /) and a committed fallback in backend/public/admin-v2 served by Express at /admin/v2/. apiBase.js sends API calls to api.pannaipuram.com when hosted on admin.pannaipuram.com or *.pages.dev.",
+      "sources": [
+        { "path": "admin-ui/src/apiBase.js", "line": 1, "end_line": 8, "label": "API host selection" },
+        { "path": "admin-ui/vite.config.js", "line": 4, "end_line": 19, "label": "two build targets" }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Express API",
+      "sublabel": "backend/src/app.js · Node.js",
+      "tag": "api.pannaipuram.com",
+      "explanation": "Public /api/* routes (bus, auto, hospital, emergency, water, power, bulletin, services, feedback, pwa stats) and JWT-protected /admin/* routes. Helmet, an origin allow-list for CORS, and rate limits on public POSTs. Also serves the /pwa and /admin/v2 static fallbacks and a hostname-aware root redirect.",
+      "sources": [
+        { "path": "backend/src/app.js", "line": 162, "end_line": 204, "label": "CORS + route mounts" },
+        { "path": "backend/src/app.js", "line": 111, "end_line": 159, "label": "static fallbacks + root" },
+        { "path": "backend/src/middleware/auth.js", "line": 9, "end_line": 45, "label": "admin JWT + role check" }
+      ]
+    },
+    {
+      "id": "scheduler",
+      "type": "backend",
+      "label": "Water scheduler",
+      "sublabel": "node-cron · 20:00 / 05:45 / 07:00 IST",
+      "explanation": "Started from app.js in the same process. Reads water schedules from Postgres and sends street-level reminders, a morning alert and a no-show check.",
+      "sources": [
+        { "path": "backend/src/services/waterScheduler.js", "line": 9, "end_line": 50, "label": "reminder + morning alert" },
+        { "path": "backend/src/services/waterScheduler.js", "line": 88, "end_line": 95, "label": "cron schedule" },
+        { "path": "backend/src/app.js", "line": 252, "end_line": 252, "label": "startWaterScheduler()" }
+      ]
+    },
+    {
+      "id": "push",
+      "type": "backend",
+      "label": "Push sender",
+      "sublabel": "services/pushNotifications.js",
+      "explanation": "Reads FCM tokens from the devices table and sends in batches of 500. Disabled (API still works) unless FIREBASE_PROJECT_ID / PRIVATE_KEY / CLIENT_EMAIL are set.",
+      "sources": [
+        { "path": "backend/src/services/pushNotifications.js", "line": 1, "end_line": 31, "label": "Firebase Admin init" },
+        { "path": "backend/src/services/pushNotifications.js", "line": 32, "end_line": 83, "label": "sendToAll / sendToStreet" }
+      ]
+    },
+    {
+      "id": "supabase",
+      "type": "database",
+      "label": "Supabase Postgres",
+      "sublabel": "pg Pool over DATABASE_URL",
+      "tag": "pg_cron purge 03:00",
+      "explanation": "Primary data store. The API connects with a pg Pool (SSL in production). A pg_cron job inside Supabase deletes expired bulletin posts nightly, keeping the newest 10 approved.",
+      "sources": [
+        { "path": "backend/src/db/pool.js", "line": 1, "end_line": 23, "label": "pg Pool" },
+        { "path": "backend/src/db/schema.sql", "line": 1, "end_line": 20, "label": "schema" },
+        { "path": "backend/src/db/migration_community_purge.sql", "line": 33, "end_line": 43, "label": "pg_cron purge" }
+      ]
+    },
+    {
+      "id": "fcm",
+      "type": "cloud",
+      "label": "Firebase Cloud Messaging",
+      "sublabel": "push delivery",
+      "sources": [
+        { "path": "backend/src/services/pushNotifications.js", "line": 32, "end_line": 48, "label": "sendEachForMulticast" }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Render web service · pannaipuram-api (render.yaml)",
+      "wraps": ["api", "scheduler", "push"]
+    }
+  ],
+  "connections": [
+    { "id": "villager-pwa", "from": "villagers", "to": "pwa", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "villager-flutter", "from": "villagers", "to": "flutter", "label": "Android" },
+    { "id": "admin-panel", "from": "admins", "to": "admin_ui", "label": "HTTPS" },
+    { "id": "ci-deploy", "from": "gh_actions", "to": "pwa", "label": "deploy on push", "variant": "dashed" },
+    { "id": "pwa-api", "from": "pwa", "to": "api", "label": "REST /api/*", "variant": "emphasis" },
+    { "id": "flutter-api", "from": "flutter", "to": "api", "label": "REST /api/*" },
+    { "id": "admin-api", "from": "admin_ui", "to": "api", "label": "/admin/* + JWT", "variant": "security" },
+    { "id": "api-db", "from": "api", "to": "supabase", "label": "SQL", "variant": "emphasis" },
+    { "id": "api-push", "from": "api", "to": "push", "label": "power cut / water alert" },
+    { "id": "sched-push", "from": "scheduler", "to": "push", "label": "street reminders" },
+    { "id": "sched-db", "from": "scheduler", "to": "supabase", "label": "read schedules" },
+    { "id": "push-db", "from": "push", "to": "supabase", "label": "read device tokens" },
+    { "id": "push-fcm", "from": "push", "to": "fcm", "label": "if FIREBASE_* set", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Hosting and domains",
+      "items": [
+        "PWA: GitHub Pages at app.pannaipuram.com (pwa/CNAME)",
+        "API: Render service pannaipuram-api, `cd backend && node src/app.js`",
+        "Admin: Cloudflare Pages; Express also serves a committed copy at /admin/v2/"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust boundaries",
+      "items": [
+        "CORS allows only venthangowthams.github.io, *.pannaipuram.com/.in and pannaipuram-admin.pages.dev",
+        "/admin/* re-reads role and is_active from the DB on every request",
+        "Public POSTs (feedback, ping, water alert) are rate-limited per IP"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Push is server-side only today",
+      "items": [
+        "Senders exist for power cuts and water alerts",
+        "No client calls /api/devices/register (Flutter registerDevice() is unused)",
+        "The PWA does not use web push"
+      ]
+    }
+  ]
+}
