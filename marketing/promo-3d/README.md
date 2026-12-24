@@ -12,6 +12,7 @@ Builds `../pannaipuram-3d-promo.mp4`: a 3D model of the village plus AI-generate
 | `music.py` | Original music, written for this film |
 | `capture_app.py` | Takes the app screens again |
 | `preview.py`, `render.py`, `build.sh` | Check single frames, render scenes, build the video |
+| `blender/shot.py` | A Blender test shot of the bus, for a more realistic look (not used in the film) |
 
 ## Rebuild
 
@@ -31,3 +32,7 @@ Check frames before a full render (photo names, seconds, 1 = load the village), 
 - The buildings are our own designs, not copies of the real ones. The Karuppasamy Kovil is placed from local knowledge; Maps does not mark it at the bus stop.
 - The hospital screen shows a real doctor's name and timing. Capture it again if that changes.
 - `api/` holds live data with real phone numbers. It is git-ignored: never commit it.
+
+## Making the next video
+
+The full workflow (checks, YouTube, LinkedIn, WhatsApp, Blender) is in the skill `.claude/skills/pannaipuram-promo-video/SKILL.md`.
