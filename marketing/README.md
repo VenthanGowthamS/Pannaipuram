@@ -12,3 +12,8 @@ git-ignored): the promo videos (`*.mp4`), music (`*.m4a`), `frames/` screenshots
 | `render2.sh` | Assemble frames + music into the promo videos (needs `ffmpeg`) |
 
 To rebuild the videos: run the capture scripts, then `./render2.sh`.
+
+## 3D promo (December 2026)
+
+`pannaipuram-3d-promo.mp4` (66 s, 1080x1920, Tamil, music only) is the final video. It is the one MP4 kept in git.
+Everything that makes it is in [`promo-3d/`](promo-3d/README.md).

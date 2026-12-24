@@ -2,6 +2,13 @@
 
 # Marketing outputs — big binaries live in Drive, not git (the scripts that make them stay)
 marketing/*.mp4
+!marketing/pannaipuram-3d-promo.mp4
+marketing/promo-3d/out/
+marketing/promo-3d/api/
+marketing/promo-3d/sf/
+marketing/promo-3d/*.ttf
+marketing/promo-3d/node_modules/
+marketing/promo-3d/__pycache__/
 marketing/*.m4a
 marketing/frames/
 pamphlet.pdf

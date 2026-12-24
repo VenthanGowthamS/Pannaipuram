@@ -1,0 +1,6 @@
+{
+  "name": "pannaipuram-promo-3d",
+  "private": true,
+  "type": "module",
+  "dependencies": { "three": "0.170.0" }
+}
